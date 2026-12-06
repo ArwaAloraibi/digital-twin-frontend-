@@ -1,15 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import "../MachineDetails/MachineDetails.css";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 const endpoint =
   `${import.meta.env.VITE_BACK_END_SERVER_URL}/api/vibration/latest`;
+  
+const formatTime = (seconds) => new Date(seconds * 1000).toLocaleTimeString();
 
 
 export default function FanVibrationMonitoring() {
 
   const [reading, setReading] = useState(undefined);
   const [apiError, setApiError] = useState(false);
+  const [history, setHistory] = useState([]);
   const lastAlarmCount = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -37,6 +50,17 @@ async function loadReading() {
 
     lastAlarmCount.current = alarmCount;
     setReading(data.reading);
+    if (data.reading) {
+  const latest = data.reading;
+
+  setHistory((previous) => {
+    if (previous.at(-1)?.received_at === latest.received_at) {
+      return previous;
+    }
+
+    return [...previous.slice(-59), latest];
+  });
+}
     setApiError(false);
   } catch {
     if (controller.signal.aborted) return;
@@ -91,6 +115,48 @@ async function loadReading() {
               ? `Threshold: ${reading.threshold_g.toFixed(3)} g`
               : "Threshold: —"}
           </p>
+        </div>
+      </div>
+
+      <div className="charts-grid">
+        <div className="chart-container">
+          <h3>Vibration Over Time</h3>
+
+          {history.length === 0 ? (
+            <p>Waiting for vibration readings…</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={history}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="received_at"
+                  type="number"
+                  domain={["dataMin", "dataMax"]}
+                  tickFormatter={formatTime}
+                />
+                <YAxis unit=" g" />
+                <Tooltip
+                  labelFormatter={formatTime}
+                  formatter={(value) => [`${Number(value).toFixed(4)} g`, "RMS"]}
+                />
+                <ReferenceLine
+                  y={history.at(-1).threshold_g}
+                  ifOverflow="extendDomain"
+                  stroke="#dc2626"
+                  strokeDasharray="5 5"
+                  label="Alarm threshold"
+                />
+                <Line
+                  type="linear"
+                  dataKey="rms_g"
+                  stroke="#8b5cf6"
+                  strokeWidth={3}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
     </main>
