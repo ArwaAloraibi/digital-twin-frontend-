@@ -39,6 +39,7 @@ const App = () => {
           <>
             <Route path='/' element={<Dashboard/>}/>
             <Route path="/machines/:machine_id" element={<MachineDetails />} />
+            <Route path="/fan-vibration" element={<FanVibrationMonitoring />} />
             <Route path='/profile' element={<h1>{user.username}</h1>}/>
 
           </>
