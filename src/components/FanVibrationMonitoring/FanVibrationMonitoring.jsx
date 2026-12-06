@@ -7,7 +7,7 @@ const endpoint =
 
 export default function FanVibrationMonitoring() {
 
-    const [reading, setReading] = useState(undefined);
+  const [reading, setReading] = useState(undefined);
   const [apiError, setApiError] = useState(false);
 
   useEffect(() => {
@@ -54,10 +54,26 @@ export default function FanVibrationMonitoring() {
   } else if (reading) {
     status = reading.alarm ? "High vibration" : "Normal";
   }
-  
+
   return (
     <main>
       <h2>Fan Vibration Monitoring</h2>
+      <div className="info-cards">
+  <div className="card comments">
+    <span>Status</span>
+    <p>{status}</p>
+  </div>
+
+  <div className="card followers">
+    <span>Vibration Intensity</span>
+    <p>{reading ? `${reading.rms_g.toFixed(4)} g RMS` : "—"}</p>
+  </div>
+
+  <div className="card views">
+    <span>Alarm Threshold</span>
+    <p>{reading ? `${reading.threshold_g.toFixed(3)} g` : "—"}</p>
+  </div>
+</div>
     </main>
   );
 }
