@@ -7,6 +7,7 @@ import SignInForm from './components/SignInForm/SignInForm';
 import Landing from './components/Landing/Landing';
 import Dashboard from './components/Dashboard/Dashboard';
 import MachineDetails from './components/MachineDetails/MachineDetails';
+import FanVibrationMonitoring from "./components/FanVibrationMonitoring/FanVibrationMonitoring";
 import { useContext } from 'react';
 import { UserContext } from './contexts/UserContext';
 import { ToastContainer } from "react-toastify";
