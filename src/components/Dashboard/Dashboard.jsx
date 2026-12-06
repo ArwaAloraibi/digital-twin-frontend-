@@ -25,13 +25,18 @@ const Dashboard = () => {
   }, [user]);
 
   const handleSelectChange = (e) => {
-    const machineId = e.target.value;
-    setSelectedMachine(machineId);
+  const machineId = e.target.value;
+  setSelectedMachine(machineId);
 
-    if (machineId) {
-      navigate(`/machines/${machineId}`); // navigate to the selected machine
-    }
-  };
+  if (machineId === "fan-vibration") {
+    navigate("/fan-vibration");
+    return;
+  }
+
+  if (machineId) {
+    navigate(`/machines/${machineId}`);
+  }
+};
 
   return (
     <main>
@@ -45,6 +50,7 @@ const Dashboard = () => {
     onChange={handleSelectChange}
   >
     <option value="">-- Select a Machine --</option>
+    <option value="fan-vibration">Fan Vibration Monitoring</option>
     {machines.map(machine => (
       <option key={machine.machine_id} value={machine.machine_id}>
         Machine {machine.machine_id} - Status: {machine.status}
